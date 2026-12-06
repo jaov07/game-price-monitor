@@ -268,3 +268,33 @@ button {
     max-width: 240px;
   }
 }
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 4px solid var(--border-divider);
+}
+
+.section-block {
+  margin-bottom: 24px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.error-banner {
+  border: 2px solid var(--price-up);
+  background-color: var(--bg-surface);
+  color: var(--price-up);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+}
