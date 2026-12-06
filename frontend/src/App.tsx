@@ -48,28 +48,24 @@ function InitialStatusPage() {
 
   return (
     <main className="container">
-      <section className="status-card">
-        <h1>GamePrice Monitor</h1>
-        <p style={{ color: "var(--text-secondary)" }}>
-          Plataforma de monitoramento e histórico de preços de jogos para PC.
+      <section className="panel panel--heavy">
+        <h1 className="pixel-title">GAMEPRICE MONITOR</h1>
+        <p style={{ color: "var(--text-secondary)", margin: "12px 0 20px" }}>
+          Monitoramento e histórico de preços de jogos para PC.
         </p>
 
         {health.status === "loading" && (
-          <span className="status-badge status-badge--loading">
-            Verificando conexão com a API...
-          </span>
+          <span className="status-tag">VERIFICANDO CONEXAO...</span>
         )}
 
         {health.status === "ok" && (
-          <span className="status-badge status-badge--ok">
-            API online — {health.message}
+          <span className="status-tag status-tag--ok">
+            API ONLINE - {health.message}
           </span>
         )}
 
         {health.status === "error" && (
-          <span className="status-badge status-badge--error">
-            {health.message}
-          </span>
+          <span className="status-tag status-tag--error">{health.message}</span>
         )}
       </section>
     </main>
