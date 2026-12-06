@@ -8,6 +8,7 @@
     "dev": "tsx watch src/server.ts",
     "db:check": "tsx src/shared/database/check-connection.ts",
     "db:migrate": "tsx src/shared/database/migrate.ts",
+    "db:seed": "tsx src/shared/database/seed-popular-games.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit"
