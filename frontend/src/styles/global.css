@@ -511,3 +511,37 @@ button {
   font-size: 10px;
   color: var(--text-secondary);
 }
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-sega);
+  outline-offset: 2px;
+}
+
+.success-banner {
+  border: 2px solid var(--accent-sega);
+  background-color: var(--bg-surface);
+  color: var(--accent-sega);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 720px) {
+  .container {
+    padding: 20px 12px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .details-header__media {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .pagination {
+    flex-direction: column;
+  }
+}
