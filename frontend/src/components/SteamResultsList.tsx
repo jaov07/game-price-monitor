@@ -5,7 +5,7 @@ import { GameCover } from "./GameCover.tsx"
 
 interface SteamResultsListProps {
   results: SteamSearchGame[]
-  monitoredExternalIds: Set<string>
+  monitoredGameIdByExternalId: Map<string, string>
   registeringId: string | null
   onRegister: (externalId: string) => void
 }
@@ -13,7 +13,7 @@ interface SteamResultsListProps {
 // Lista seca de resultados retornados pela Steam com ação de monitorar
 export function SteamResultsList({
   results,
-  monitoredExternalIds,
+  monitoredGameIdByExternalId,
   registeringId,
   onRegister,
 }: SteamResultsListProps) {
@@ -28,12 +28,16 @@ export function SteamResultsList({
   return (
     <ul className="game-list">
       {results.map((item) => {
-        const isMonitored = monitoredExternalIds.has(item.externalId)
+        const monitoredGameId = monitoredGameIdByExternalId.get(item.externalId)
+        const isMonitored = Boolean(monitoredGameId)
         const isRegistering = registeringId === item.externalId
+        const detailsPath = monitoredGameId
+          ? `/games/${monitoredGameId}`
+          : `/steam/${item.externalId}`
 
         return (
           <li key={item.externalId} className="game-row">
-            <Link to={`/steam/${item.externalId}`} className="game-row__link">
+            <Link to={detailsPath} className="game-row__link">
               <div className="game-row__media">
                 <GameCover src={item.imageUrl} alt={item.title} />
               </div>

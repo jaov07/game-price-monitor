@@ -57,15 +57,15 @@ export function HomePage() {
     return () => controller.abort()
   }, [])
 
-  // Conjunto de AppIDs já cadastrados para marcar "MONITORADO" nos resultados da busca
-  const monitoredExternalIds = useMemo(() => {
-    const ids = new Set<string>()
+  // Mapeia AppID -> UUID interno para abrir o histórico direto quando o jogo já estiver monitorado
+  const monitoredGameIdByExternalId = useMemo(() => {
+    const map = new Map<string, string>()
     for (const game of monitoredGames) {
       for (const store of game.stores) {
-        ids.add(store.externalId)
+        map.set(store.externalId, game.id)
       }
     }
-    return ids
+    return map
   }, [monitoredGames])
 
   async function handleSearch(query: string) {
@@ -167,7 +167,7 @@ export function HomePage() {
             </div>
             <SteamResultsList
               results={searchResults}
-              monitoredExternalIds={monitoredExternalIds}
+              monitoredGameIdByExternalId={monitoredGameIdByExternalId}
               registeringId={registeringId}
               onRegister={handleRegister}
             />
