@@ -59,3 +59,15 @@ export interface GamePricesData {
   gameId: string
   stores: StorePriceSummary[]
 }
+
+export interface SteamGamePreview {
+  externalId: string
+  title: string
+  imageUrl: string
+  storeUrl: string
+  currency: string
+  initialPrice: number
+  finalPrice: number
+  discountPercent: number
+  isFree: boolean
+}

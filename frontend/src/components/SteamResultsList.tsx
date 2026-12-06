@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import type { SteamSearchGame } from "../types/game.ts"
 import { formatCurrency } from "../utils/format.ts"
 import { GameCover } from "./GameCover.tsx"
@@ -54,7 +55,10 @@ export function SteamResultsList({
               )}
             </div>
 
-            <div className="game-row__action">
+            <div className="game-row__actions">
+              <Link to={`/steam/${item.externalId}`} className="btn">
+                DETALHES
+              </Link>
               <button
                 type="button"
                 className={isMonitored ? "btn" : "btn btn--primary"}

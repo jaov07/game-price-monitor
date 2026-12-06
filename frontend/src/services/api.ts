@@ -1,6 +1,7 @@
 import type {
   GamePricesData,
   MonitoredGame,
+  SteamGamePreview,
   SteamSearchGame,
 } from "../types/game.ts"
 
@@ -111,4 +112,14 @@ export async function deleteGame(gameId: string): Promise<void> {
   return request<void>(`/api/games/${encodeURIComponent(gameId)}`, {
     method: "DELETE",
   })
+}
+
+export async function getSteamGamePreview(
+  appId: string,
+  signal?: AbortSignal,
+): Promise<SteamGamePreview> {
+  return request<SteamGamePreview>(
+    `/api/games/steam/${encodeURIComponent(appId)}`,
+    { signal },
+  )
 }
