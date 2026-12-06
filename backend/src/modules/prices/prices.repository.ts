@@ -105,6 +105,29 @@ export async function findPriceHistoryByGameStoreId(
     }))
 }
 
+// Busca todos os vínculos de uma loja ordenados da cotação mais antiga para a mais recente
+export async function findAllStoresForCollection(
+  storeId = "steam",
+): Promise<GameStoreTarget[]> {
+  const { rows } = await pool.query<GameStoreTarget>(
+    `SELECT
+       gs.id,
+       gs.store_id AS "storeId",
+       s.name AS "storeName",
+       gs.external_id AS "externalId",
+       gs.store_url AS "storeUrl"
+     FROM game_stores gs
+     INNER JOIN stores s ON s.id = gs.store_id
+     LEFT JOIN price_history ph ON ph.game_store_id = gs.id
+     WHERE gs.store_id = $1
+     GROUP BY gs.id, gs.store_id, s.name, gs.external_id, gs.store_url
+     ORDER BY MAX(ph.recorded_at) ASC NULLS FIRST`,
+    [storeId],
+  )
+
+  return rows
+}
+
 
 
 
