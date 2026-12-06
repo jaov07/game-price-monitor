@@ -495,3 +495,19 @@ button {
 .btn--danger:hover:not(:disabled) {
   background-color: var(--bg-surface);
 }
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px solid var(--border-divider);
+}
+
+.pagination__info {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--text-secondary);
+}
