@@ -18,6 +18,7 @@ export function GameDetailsPage() {
   const [pricesData, setPricesData] = useState<GamePricesData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [refreshMessage, setRefreshMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   useEffect(() => {
@@ -57,10 +58,12 @@ export function GameDetailsPage() {
     if (!id) return
     setIsRefreshing(true)
     setErrorMessage(null)
+    setRefreshMessage(null)
 
     try {
       const updated = await refreshGamePrices(id)
       setPricesData(updated)
+      setRefreshMessage("COTACAO ATUALIZADA COM SUCESSO.")
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Erro ao atualizar preço",
@@ -109,6 +112,12 @@ export function GameDetailsPage() {
       {errorMessage && (
         <div className="error-banner" role="alert">
           ERRO: {errorMessage}
+        </div>
+      )}
+
+      {refreshMessage && (
+        <div className="success-banner" role="status">
+          {refreshMessage}
         </div>
       )}
 

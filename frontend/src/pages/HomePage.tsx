@@ -22,6 +22,7 @@ export function HomePage() {
   const [isSearching, setIsSearching] = useState(false)
   const [registeringId, setRegisteringId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [localFilter, setLocalFilter] = useState("")
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   useEffect(() => {
@@ -56,6 +57,17 @@ export function HomePage() {
 
     return () => controller.abort()
   }, [])
+
+  // Filtra jogos monitorados localmente sem precisar consultar a Steam
+  const filteredMonitoredGames = useMemo(() => {
+    const term = localFilter.trim().toLowerCase()
+    if (!term) {
+      return monitoredGames
+    }
+    return monitoredGames.filter((game) =>
+      game.title.toLowerCase().includes(term),
+    )
+  }, [monitoredGames, localFilter])
 
   // Mapeia AppID -> UUID interno para abrir o histórico direto quando o jogo já estiver monitorado
   const monitoredGameIdByExternalId = useMemo(() => {
@@ -178,11 +190,29 @@ export function HomePage() {
       <section className="panel section-block">
         <div className="section-header">
           <h2 className="pixel-title">
-            JOGOS MONITORADOS ({monitoredGames.length})
+            JOGOS MONITORADOS ({filteredMonitoredGames.length})
           </h2>
         </div>
+
+        {monitoredGames.length > 0 && (
+          <div style={{ marginBottom: "16px" }}>
+            <label htmlFor="local-filter-input" className="search-label">
+              FILTRAR NA LISTA
+            </label>
+            <input
+              id="local-filter-input"
+              type="text"
+              className="pixel-input"
+              style={{ width: "100%", marginTop: "8px" }}
+              value={localFilter}
+              onChange={(event) => setLocalFilter(event.target.value)}
+              placeholder="DIGITE PARA FILTRAR OS JOGOS MONITORADOS..."
+            />
+          </div>
+        )}
+
         <MonitoredGamesList
-          games={monitoredGames}
+          games={filteredMonitoredGames}
           isLoading={isLoadingGames}
           deletingId={deletingId}
           onDelete={handleDelete}
