@@ -14,6 +14,7 @@ vi.mock("../../src/modules/games/games.repository.js", () => ({
   insertPriceHistory: vi.fn(),
   findAllGamesWithLatestPrice: vi.fn(),
   findGameByIdWithPrices: vi.fn(),
+  deleteGameById: vi.fn(),
 }))
 
 import {
@@ -22,6 +23,7 @@ import {
 } from "../../src/integrations/steam/steam.client.js"
 import {
   createGameWithInitialPrice,
+  deleteGameById,
   findGameByIdWithPrices,
   findGameStoreByExternalId,
   insertPriceHistory,
@@ -29,6 +31,7 @@ import {
 import {
   getGameById,
   registerGame,
+  removeGame,
   searchGamesInStore,
 } from "../../src/modules/games/games.service.js"
 
@@ -218,6 +221,35 @@ describe("Games Service", () => {
       const result = await getGameById(sampleGameDetails.id)
 
       expect(result).toEqual(sampleGameDetails)
+    })
+  })
+
+  describe("removeGame", () => {
+    it("should reject invalid UUID format with 400 AppError", async () => {
+      await expect(removeGame("invalid-uuid")).rejects.toEqual({
+        message: "Invalid game ID format",
+        statusCode: 400,
+        isOperational: true,
+      })
+
+      expect(deleteGameById).not.toHaveBeenCalled()
+    })
+
+    it("should throw 404 AppError when game does not exist", async () => {
+      vi.mocked(deleteGameById).mockResolvedValue(false)
+
+      await expect(removeGame(sampleGameDetails.id)).rejects.toEqual({
+        message: "Game not found",
+        statusCode: 404,
+        isOperational: true,
+      })
+    })
+
+    it("should delete game when UUID exists", async () => {
+      vi.mocked(deleteGameById).mockResolvedValue(true)
+
+      await expect(removeGame(sampleGameDetails.id)).resolves.toBeUndefined()
+      expect(deleteGameById).toHaveBeenCalledWith(sampleGameDetails.id)
     })
   })
 })

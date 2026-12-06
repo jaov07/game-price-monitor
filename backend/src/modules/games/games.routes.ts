@@ -1,9 +1,10 @@
 import { Router } from "express"
 import {
-    createGame,
-    getGame,
-    listGames,
-    searchGames,
+  createGame,
+  deleteGame,
+  getGame,
+  listGames,
+  searchGames,
 } from "./games.controller.js"
 
 export const gamesRouter = Router()
@@ -13,3 +14,4 @@ gamesRouter.get("/search", searchGames)
 gamesRouter.get("/", listGames)
 gamesRouter.post("/", createGame)
 gamesRouter.get("/:id", getGame)
+gamesRouter.delete("/:id", deleteGame)

@@ -327,3 +327,13 @@ export async function findGameByIdWithPrices(
 
   return game
 }
+
+// Remove um jogo pelo UUID (game_stores e price_history são apagados via ON DELETE CASCADE)
+export async function deleteGameById(gameId: string): Promise<boolean> {
+  const { rowCount } = await pool.query(
+    "DELETE FROM games WHERE id = $1",
+    [gameId],
+  )
+
+  return (rowCount ?? 0) > 0
+}

@@ -6,6 +6,7 @@ import {
 import type { NormalizedGameSearchResult } from "../../integrations/steam/steam.types.js"
 import {
   createGameWithInitialPrice,
+  deleteGameById,
   findAllGamesWithLatestPrice,
   findGameByIdWithPrices,
   findGameStoreByExternalId,
@@ -135,4 +136,18 @@ export async function getGameById(gameId: string): Promise<GameDetails> {
   }
 
   return game
+}
+
+// Remove um jogo monitorado pelo UUID interno
+export async function removeGame(gameId: string): Promise<void> {
+  const normalizedId = gameId.trim()
+
+  if (!UUID_REGEX.test(normalizedId)) {
+    throw createAppError("Invalid game ID format", 400)
+  }
+
+  const deleted = await deleteGameById(normalizedId)
+  if (!deleted) {
+    throw createAppError("Game not found", 404)
+  }
 }

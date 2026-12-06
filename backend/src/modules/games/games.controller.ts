@@ -3,6 +3,7 @@ import {
   getGameById,
   listRegisteredGames,
   registerGame,
+  removeGame,
   searchGamesInStore,
 } from "./games.service.js"
 
@@ -96,6 +97,22 @@ export async function getGame(
       status: "ok",
       data: game,
     })
+  } catch (error) {
+    next(error)
+  }
+}
+
+// Remove um jogo monitorado pelo UUID interno
+export async function deleteGame(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const gameId = typeof req.params.id === "string" ? req.params.id : ""
+    await removeGame(gameId)
+
+    return res.status(204).send()
   } catch (error) {
     next(error)
   }
