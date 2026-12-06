@@ -469,3 +469,18 @@ button {
 .price-down {
   color: var(--accent-sega);
 }
+
+.game-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn--danger {
+  border-color: var(--price-up);
+  color: var(--price-up);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background-color: var(--bg-surface);
+}

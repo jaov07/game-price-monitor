@@ -6,12 +6,16 @@ import { GameCover } from "./GameCover.tsx"
 interface MonitoredGamesListProps {
   games: MonitoredGame[]
   isLoading: boolean
+  deletingId: string | null
+  onDelete: (gameId: string) => void
 }
 
 // Lista seca de jogos já salvos no banco com link para detalhes e histórico
 export function MonitoredGamesList({
   games,
   isLoading,
+  deletingId,
+  onDelete,
 }: MonitoredGamesListProps) {
   if (isLoading) {
     return <div className="empty-box">CARREGANDO JOGOS MONITORADOS...</div>
@@ -64,10 +68,18 @@ export function MonitoredGamesList({
               )}
             </div>
 
-            <div className="game-row__action">
+            <div className="game-row__actions">
               <Link to={`/games/${game.id}`} className="btn">
                 DETALHES
               </Link>
+              <button
+                type="button"
+                className="btn btn--danger"
+                disabled={deletingId === game.id}
+                onClick={() => onDelete(game.id)}
+              >
+                {deletingId === game.id ? "REMOVENDO..." : "REMOVER"}
+              </button>
             </div>
           </li>
         )

@@ -24,6 +24,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   })
 
+  if (response.status === 204) {
+    return undefined as T
+  }
+
   const payload = (await response.json()) as
     | ApiSuccessResponse<T>
     | ApiErrorResponse
@@ -101,4 +105,10 @@ export async function refreshGamePrices(
     `/api/prices/${encodeURIComponent(gameId)}/refresh`,
     { method: "POST" },
   )
+}
+
+export async function deleteGame(gameId: string): Promise<void> {
+  return request<void>(`/api/games/${encodeURIComponent(gameId)}`, {
+    method: "DELETE",
+  })
 }

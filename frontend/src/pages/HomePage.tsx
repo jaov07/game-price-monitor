@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import {
   checkApiHealth,
+  deleteGame,
   listMonitoredGames,
   registerGame,
   searchSteamGames,
@@ -20,6 +21,7 @@ export function HomePage() {
   )
   const [isSearching, setIsSearching] = useState(false)
   const [registeringId, setRegisteringId] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   useEffect(() => {
@@ -99,6 +101,22 @@ export function HomePage() {
     }
   }
 
+  async function handleDelete(gameId: string) {
+    setErrorMessage(null)
+    setDeletingId(gameId)
+
+    try {
+      await deleteGame(gameId)
+      setMonitoredGames((prev) => prev.filter((item) => item.id !== gameId))
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Erro ao remover jogo",
+      )
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   return (
     <main className="container">
       <header className="page-header">
@@ -166,6 +184,8 @@ export function HomePage() {
         <MonitoredGamesList
           games={monitoredGames}
           isLoading={isLoadingGames}
+          deletingId={deletingId}
+          onDelete={handleDelete}
         />
       </section>
     </main>
