@@ -100,17 +100,17 @@ export function PriceHistoryChart({
               data={chartData}
               margin={{ top: 12, right: 16, left: 8, bottom: 8 }}
             >
-              <CartesianGrid stroke="#262626" strokeDasharray="0" />
+              <CartesianGrid stroke="#2b3550" strokeDasharray="3 3" />
               <XAxis
                 dataKey="dateLabel"
-                stroke="#8a8a8a"
-                tick={{ fill: "#8a8a8a", fontFamily: "VT323", fontSize: 18 }}
-                tickLine={{ stroke: "#8a8a8a" }}
+                stroke="#94a3b8"
+                tick={{ fill: "#94a3b8", fontSize: 12 }}
+                tickLine={{ stroke: "#94a3b8" }}
               />
               <YAxis
-                stroke="#8a8a8a"
-                tick={{ fill: "#8a8a8a", fontFamily: "VT323", fontSize: 18 }}
-                tickLine={{ stroke: "#8a8a8a" }}
+                stroke="#94a3b8"
+                tick={{ fill: "#94a3b8", fontSize: 12 }}
+                tickLine={{ stroke: "#94a3b8" }}
                 tickFormatter={(value: number) =>
                   formatCurrency(value, currency)
                 }
@@ -119,14 +119,13 @@ export function PriceHistoryChart({
               <Tooltip
                 isAnimationActive={false}
                 contentStyle={{
-                  backgroundColor: "#0a0a0a",
-                  border: "2px solid #e8e8e8",
-                  borderRadius: 0,
-                  fontFamily: "VT323",
-                  fontSize: "20px",
-                  color: "#e8e8e8",
+                  backgroundColor: "#181e2f",
+                  border: "1px solid #3b486b",
+                  borderRadius: "4px",
+                  fontSize: "14px",
+                  color: "#f1f5f9",
                 }}
-                labelStyle={{ color: "#8a8a8a" }}
+                labelStyle={{ color: "#94a3b8" }}
                 formatter={(value) => [
                   formatCurrency(Number(value ?? 0), currency),
                   "PRECO",
