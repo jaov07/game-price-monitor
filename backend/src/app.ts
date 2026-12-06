@@ -1,6 +1,7 @@
 import express from "express"
 import { errorHandler } from "./shared/middlewares/error-handler.js"
 import { gamesRouter } from "./modules/games/games.routes.js"
+import { pricesRouter } from "./modules/prices/prices.routes.js"
 
 const app = express()
 
@@ -15,6 +16,7 @@ app.get("/health", (req, res) => {
 
 
 app.use("/api/games", gamesRouter)
+app.use("/api/prices", pricesRouter)
 
 // O middleware de tratamento de erros deve vir após todas as rotas
 app.use(errorHandler)
