@@ -33,16 +33,18 @@ export function SteamResultsList({
 
         return (
           <li key={item.externalId} className="game-row">
-            <div className="game-row__media">
-              <GameCover src={item.imageUrl} alt={item.title} />
-            </div>
+            <Link to={`/steam/${item.externalId}`} className="game-row__link">
+              <div className="game-row__media">
+                <GameCover src={item.imageUrl} alt={item.title} />
+              </div>
 
-            <div className="game-row__info">
-              <span className="game-row__title">{item.title}</span>
-              <span className="game-row__meta">
-                STEAM / APPID {item.externalId}
-              </span>
-            </div>
+              <div className="game-row__info">
+                <span className="game-row__title">{item.title}</span>
+                <span className="game-row__meta">
+                  STEAM / APPID {item.externalId}
+                </span>
+              </div>
+            </Link>
 
             <div className="game-row__price">
               <span className="price-main">
@@ -56,9 +58,6 @@ export function SteamResultsList({
             </div>
 
             <div className="game-row__actions">
-              <Link to={`/steam/${item.externalId}`} className="btn">
-                DETALHES
-              </Link>
               <button
                 type="button"
                 className={isMonitored ? "btn" : "btn btn--primary"}

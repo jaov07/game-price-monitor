@@ -37,18 +37,20 @@ export function MonitoredGamesList({
 
         return (
           <li key={game.id} className="game-row">
-            <div className="game-row__media">
-              <GameCover src={game.imageUrl} alt={game.title} />
-            </div>
+            <Link to={`/games/${game.id}`} className="game-row__link">
+              <div className="game-row__media">
+                <GameCover src={game.imageUrl} alt={game.title} />
+              </div>
 
-            <div className="game-row__info">
-              <span className="game-row__title">{game.title}</span>
-              <span className="game-row__meta">
-                {primaryStore
-                  ? `${primaryStore.storeName.toUpperCase()} / APPID ${primaryStore.externalId}`
-                  : "SEM LOJA"}
-              </span>
-            </div>
+              <div className="game-row__info">
+                <span className="game-row__title">{game.title}</span>
+                <span className="game-row__meta">
+                  {primaryStore
+                    ? `${primaryStore.storeName.toUpperCase()} / APPID ${primaryStore.externalId}`
+                    : "SEM LOJA"}
+                </span>
+              </div>
+            </Link>
 
             <div className="game-row__price">
               <span className="price-main">
@@ -69,9 +71,6 @@ export function MonitoredGamesList({
             </div>
 
             <div className="game-row__actions">
-              <Link to={`/games/${game.id}`} className="btn">
-                DETALHES
-              </Link>
               <button
                 type="button"
                 className="btn btn--danger"
