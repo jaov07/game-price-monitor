@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
-import { getSteamGamePreview, registerGame } from "../services/api.ts"
+import {
+  getSteamGamePreview,
+  listMonitoredGames,
+  registerGame,
+} from "../services/api.ts"
 import type { SteamGamePreview } from "../types/game.ts"
 import { formatCurrency } from "../utils/format.ts"
 import { GameCover } from "../components/GameCover.tsx"
@@ -22,6 +26,17 @@ export function SteamGameDetailsPage() {
       setErrorMessage(null)
 
       try {
+        // Verifica se esse AppID já está monitorado no banco; se sim, vai direto para o histórico
+        const monitoredGames = await listMonitoredGames(controller.signal)
+        const existing = monitoredGames.find((item) =>
+          item.stores.some((store) => store.externalId === appId),
+        )
+
+        if (existing) {
+          navigate(`/games/${existing.id}`, { replace: true })
+          return
+        }
+
         const preview = await getSteamGamePreview(appId, controller.signal)
         setGame(preview)
       } catch (error) {
@@ -41,7 +56,7 @@ export function SteamGameDetailsPage() {
     void loadPreview()
 
     return () => controller.abort()
-  }, [appId])
+  }, [appId, navigate])
 
   async function handleMonitorGame() {
     if (!game) return
