@@ -1,31 +1,30 @@
-/* Design System — Midnight Slate com acento Sega */
+/* Design System — Grafite fosco técnico (sem arredondamento, sem gradientes, sem rgba pastel) */
 :root {
-  --bg-page: #111521;
-  --bg-surface: #181e2f;
-  --bg-surface-hover: #20283e;
-  --border-divider: #2b3550;
-  --border-strong: #3b486b;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --accent-sega: #3b82ff;
+  --bg-page: #161616;
+  --bg-surface: #1f1f1f;
+  --bg-surface-hover: #282828;
+  --border-divider: #2e2e2e;
+  --border-strong: #4a4a4a;
+  --text-primary: #ececec;
+  --text-secondary: #8e8e8e;
+  --accent: #a3e635;
   --price-up: #ff5a4f;
 
   --font-pixel: "Press Start 2P", monospace;
   --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --radius-sm: 4px;
-  --radius-md: 6px;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  border-radius: 0;
 }
 
 body {
   font-family: var(--font-body);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.45;
   background-color: var(--bg-page);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
@@ -50,7 +49,6 @@ button {
   width: 100%;
   aspect-ratio: 460 / 215;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
   object-fit: cover;
   display: block;
   background-color: var(--bg-surface);
@@ -60,8 +58,7 @@ button {
   width: 100%;
   aspect-ratio: 460 / 215;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-surface-hover);
+  background-color: var(--bg-surface);
   color: var(--text-secondary);
   display: flex;
   align-items: center;
@@ -80,7 +77,7 @@ button {
 
 .pixel-title {
   font-family: var(--font-pixel);
-  font-size: 13px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.8px;
   line-height: 1.6;
@@ -89,13 +86,11 @@ button {
 .panel {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-divider);
-  border-radius: var(--radius-md);
   padding: 24px;
 }
 
 .panel--heavy {
   border-color: var(--border-strong);
-  border-top: 3px solid var(--accent-sega);
 }
 
 .btn {
@@ -104,7 +99,6 @@ button {
   text-transform: uppercase;
   padding: 11px 16px;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
   background-color: var(--bg-page);
   color: var(--text-primary);
   display: inline-flex;
@@ -115,7 +109,7 @@ button {
 
 .btn:hover:not(:disabled) {
   background-color: var(--bg-surface-hover);
-  border-color: var(--text-secondary);
+  border-color: var(--text-primary);
 }
 
 .btn:active:not(:disabled) {
@@ -123,28 +117,28 @@ button {
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .btn--primary {
-  background-color: var(--accent-sega);
-  border-color: var(--accent-sega);
-  color: #ffffff;
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #161616;
 }
 
 .btn--primary:hover:not(:disabled) {
-  background-color: #5b97ff;
-  border-color: #5b97ff;
+  background-color: #bef264;
+  border-color: #bef264;
 }
 
 .btn--danger {
-  border-color: rgba(255, 90, 79, 0.5);
+  border-color: var(--border-strong);
   color: var(--price-up);
 }
 
 .btn--danger:hover:not(:disabled) {
-  background-color: rgba(255, 90, 79, 0.12);
+  background-color: var(--bg-surface-hover);
   border-color: var(--price-up);
 }
 
@@ -154,21 +148,18 @@ button {
   font-size: 9px;
   text-transform: uppercase;
   padding: 6px 10px;
-  border: 1px solid var(--border-divider);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
   background-color: var(--bg-surface);
   color: var(--text-secondary);
 }
 
 .status-tag--ok {
-  border-color: rgba(59, 130, 255, 0.5);
-  background-color: rgba(59, 130, 255, 0.12);
-  color: var(--accent-sega);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .status-tag--error {
-  border-color: rgba(255, 90, 79, 0.5);
-  background-color: rgba(255, 90, 79, 0.12);
+  border-color: var(--price-up);
   color: var(--price-up);
 }
 
@@ -196,18 +187,16 @@ button {
 
 .error-banner {
   border: 1px solid var(--price-up);
-  border-radius: var(--radius-sm);
-  background-color: rgba(255, 90, 79, 0.1);
+  background-color: var(--bg-surface);
   color: var(--price-up);
   padding: 12px 16px;
   margin-bottom: 20px;
 }
 
 .success-banner {
-  border: 1px solid var(--accent-sega);
-  border-radius: var(--radius-sm);
-  background-color: rgba(59, 130, 255, 0.1);
-  color: var(--accent-sega);
+  border: 1px solid var(--accent);
+  background-color: var(--bg-surface);
+  color: var(--accent);
   padding: 12px 16px;
   margin-bottom: 20px;
 }
@@ -234,7 +223,6 @@ button {
   min-width: 0;
   padding: 11px 14px;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
   background-color: var(--bg-page);
   color: var(--text-primary);
   font-size: 16px;
@@ -246,7 +234,7 @@ button {
 
 .pixel-input:focus {
   outline: none;
-  border-color: var(--accent-sega);
+  border-color: var(--accent);
 }
 
 .game-list {
@@ -275,7 +263,7 @@ button {
 }
 
 .game-row__link:hover .game-row__title {
-  color: var(--accent-sega);
+  color: var(--accent);
 }
 
 .game-row__media {
@@ -325,15 +313,13 @@ button {
   font-family: var(--font-pixel);
   font-size: 9px;
   padding: 5px 8px;
-  border: 1px solid var(--accent-sega);
-  border-radius: var(--radius-sm);
-  background-color: rgba(59, 130, 255, 0.14);
-  color: var(--accent-sega);
+  border: 1px solid var(--accent);
+  background-color: var(--bg-page);
+  color: var(--accent);
 }
 
 .empty-box {
   border: 1px solid var(--border-divider);
-  border-radius: var(--radius-sm);
   background-color: var(--bg-page);
   padding: 20px;
   color: var(--text-secondary);
@@ -348,9 +334,7 @@ button {
 
 .metric-box {
   border: 1px solid var(--border-divider);
-  border-radius: var(--radius-md);
   background-color: var(--bg-surface);
-  overflow: hidden;
 }
 
 .metric-box__head {
@@ -370,7 +354,7 @@ button {
 }
 
 .metric-box__value--accent {
-  color: var(--accent-sega);
+  color: var(--accent);
 }
 
 .chart-header {
@@ -393,7 +377,6 @@ button {
   font-size: 9px;
   padding: 8px 10px;
   border: 1px solid var(--border-divider);
-  border-radius: var(--radius-sm);
   background-color: var(--bg-page);
   color: var(--text-secondary);
 }
@@ -404,20 +387,19 @@ button {
 }
 
 .period-tab--active {
-  background-color: var(--accent-sega);
-  border-color: var(--accent-sega);
-  color: #ffffff;
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #161616;
 }
 
 .period-tab--active:hover {
-  background-color: var(--accent-sega);
-  color: #ffffff;
+  background-color: var(--accent);
+  color: #161616;
 }
 
 .chart-wrapper {
   width: 100%;
   border: 1px solid var(--border-divider);
-  border-radius: var(--radius-sm);
   padding: 14px 10px 6px;
   background-color: var(--bg-page);
 }
@@ -434,7 +416,7 @@ button {
 }
 
 .breadcrumb a:hover {
-  color: var(--accent-sega);
+  color: var(--accent);
 }
 
 .breadcrumb__current {
@@ -502,7 +484,7 @@ button {
 }
 
 .price-down {
-  color: var(--accent-sega);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -525,7 +507,7 @@ button {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--accent-sega);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 

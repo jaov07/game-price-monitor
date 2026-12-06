@@ -100,17 +100,17 @@ export function PriceHistoryChart({
               data={chartData}
               margin={{ top: 12, right: 16, left: 8, bottom: 8 }}
             >
-              <CartesianGrid stroke="#2b3550" strokeDasharray="3 3" />
+              <CartesianGrid stroke="#2e2e2e" strokeDasharray="0" />
               <XAxis
                 dataKey="dateLabel"
-                stroke="#94a3b8"
-                tick={{ fill: "#94a3b8", fontSize: 12 }}
-                tickLine={{ stroke: "#94a3b8" }}
+                stroke="#8e8e8e"
+                tick={{ fill: "#8e8e8e", fontSize: 12 }}
+                tickLine={{ stroke: "#8e8e8e" }}
               />
               <YAxis
-                stroke="#94a3b8"
-                tick={{ fill: "#94a3b8", fontSize: 12 }}
-                tickLine={{ stroke: "#94a3b8" }}
+                stroke="#8e8e8e"
+                tick={{ fill: "#8e8e8e", fontSize: 12 }}
+                tickLine={{ stroke: "#8e8e8e" }}
                 tickFormatter={(value: number) =>
                   formatCurrency(value, currency)
                 }
@@ -119,13 +119,13 @@ export function PriceHistoryChart({
               <Tooltip
                 isAnimationActive={false}
                 contentStyle={{
-                  backgroundColor: "#181e2f",
-                  border: "1px solid #3b486b",
-                  borderRadius: "4px",
+                  backgroundColor: "#1f1f1f",
+                  border: "1px solid #4a4a4a",
+                  borderRadius: 0,
                   fontSize: "14px",
-                  color: "#f1f5f9",
+                  color: "#ececec",
                 }}
-                labelStyle={{ color: "#94a3b8" }}
+                labelStyle={{ color: "#8e8e8e" }}
                 formatter={(value) => [
                   formatCurrency(Number(value ?? 0), currency),
                   "PRECO",
@@ -138,13 +138,13 @@ export function PriceHistoryChart({
               <Line
                 type="stepAfter"
                 dataKey="price"
-                stroke="#3b82ff"
+                stroke="#a3e635"
                 strokeWidth={2}
-                dot={{ r: 3, fill: "#3b82ff", strokeWidth: 0 }}
+                dot={{ r: 3, fill: "#a3e635", strokeWidth: 0 }}
                 activeDot={{
                   r: 5,
-                  fill: "#e8e8e8",
-                  stroke: "#3b82ff",
+                  fill: "#ececec",
+                  stroke: "#a3e635",
                   strokeWidth: 2,
                 }}
                 isAnimationActive={false}
