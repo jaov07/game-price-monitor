@@ -15,6 +15,7 @@ function loadEnv() {
     port,
     databaseUrl,
     nodeEnv: process.env.NODE_ENV || "development",
+    corsOrigin: process.env.CORS_ORIGIN || "http://localhost:5173",
     priceCollectionIntervalMs:
       (Number(process.env.PRICE_COLLECTION_INTERVAL_MINUTES) || 360) * 60_000,
     priceCollectionDelayMs:

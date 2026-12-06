@@ -1,10 +1,12 @@
 import express from "express"
 import { errorHandler } from "./shared/middlewares/error-handler.js"
+import { corsMiddleware } from "./shared/middlewares/cors.js"
 import { gamesRouter } from "./modules/games/games.routes.js"
 import { pricesRouter } from "./modules/prices/prices.routes.js"
 
 const app = express()
 
+app.use(corsMiddleware)
 app.use(express.json())
 // Rota de verificação de integridade da API
 app.get("/health", (req, res) => {
