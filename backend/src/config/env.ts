@@ -15,6 +15,10 @@ function loadEnv() {
     port,
     databaseUrl,
     nodeEnv: process.env.NODE_ENV || "development",
+    priceCollectionIntervalMs:
+      (Number(process.env.PRICE_COLLECTION_INTERVAL_MINUTES) || 360) * 60_000,
+    priceCollectionDelayMs:
+      Number(process.env.PRICE_COLLECTION_DELAY_MS) || 1200,
   }
 }
 
