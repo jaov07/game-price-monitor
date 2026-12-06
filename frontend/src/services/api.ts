@@ -1,0 +1,104 @@
+import type {
+  GamePricesData,
+  MonitoredGame,
+  SteamSearchGame,
+} from "../types/game.ts"
+
+interface ApiSuccessResponse<T> {
+  status: "ok"
+  data: T
+}
+
+interface ApiErrorResponse {
+  status: "error"
+  message: string
+}
+
+// Helper centralizado de fetch que extrai `data` ou lança o erro padronizado do backend
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    headers: {
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+    ...init,
+  })
+
+  const payload = (await response.json()) as
+    | ApiSuccessResponse<T>
+    | ApiErrorResponse
+
+  if (!response.ok || payload.status === "error") {
+    const errorMessage =
+      payload.status === "error"
+        ? payload.message
+        : `Request failed with status ${response.status}`
+    throw new Error(errorMessage)
+  }
+
+  return payload.data
+}
+
+export async function checkApiHealth(
+  signal?: AbortSignal,
+): Promise<{ status: string; message: string }> {
+  const response = await fetch("/health", { signal })
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`)
+  }
+  return (await response.json()) as { status: string; message: string }
+}
+
+export async function searchSteamGames(
+  query: string,
+  signal?: AbortSignal,
+): Promise<SteamSearchGame[]> {
+  const params = new URLSearchParams({ q: query })
+  return request<SteamSearchGame[]>(`/api/games/search?${params.toString()}`, {
+    signal,
+  })
+}
+
+export async function registerGame(
+  externalId: string,
+  store = "steam",
+): Promise<MonitoredGame> {
+  return request<MonitoredGame>("/api/games", {
+    method: "POST",
+    body: JSON.stringify({ store, externalId }),
+  })
+}
+
+export async function listMonitoredGames(
+  signal?: AbortSignal,
+): Promise<MonitoredGame[]> {
+  return request<MonitoredGame[]>("/api/games", { signal })
+}
+
+export async function getGameById(
+  gameId: string,
+  signal?: AbortSignal,
+): Promise<MonitoredGame> {
+  return request<MonitoredGame>(`/api/games/${encodeURIComponent(gameId)}`, {
+    signal,
+  })
+}
+
+export async function getGamePrices(
+  gameId: string,
+  signal?: AbortSignal,
+): Promise<GamePricesData> {
+  return request<GamePricesData>(
+    `/api/prices/${encodeURIComponent(gameId)}`,
+    { signal },
+  )
+}
+
+export async function refreshGamePrices(
+  gameId: string,
+): Promise<GamePricesData> {
+  return request<GamePricesData>(
+    `/api/prices/${encodeURIComponent(gameId)}/refresh`,
+    { method: "POST" },
+  )
+}
