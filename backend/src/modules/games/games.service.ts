@@ -3,7 +3,10 @@ import {
   getSteamGameDetails,
   searchSteamGames,
 } from "../../integrations/steam/steam.client.js"
-import type { NormalizedGameSearchResult } from "../../integrations/steam/steam.types.js"
+import type {
+  NormalizedGameDetails,
+  NormalizedGameSearchResult,
+} from "../../integrations/steam/steam.types.js"
 import {
   createGameWithInitialPrice,
   deleteGameById,
@@ -136,6 +139,24 @@ export async function getGameById(gameId: string): Promise<GameDetails> {
   }
 
   return game
+}
+
+// Consulta detalhes de um jogo direto na Steam sem salvar no banco
+export async function getSteamGamePreview(
+  rawAppId: string,
+): Promise<NormalizedGameDetails> {
+  const appId = rawAppId.trim()
+
+  if (!appId || !/^\d+$/.test(appId)) {
+    throw createAppError("Invalid Steam AppID", 400)
+  }
+
+  const details = await getSteamGameDetails(appId)
+  if (!details) {
+    throw createAppError("Game not found on Steam", 404)
+  }
+
+  return details
 }
 
 // Remove um jogo monitorado pelo UUID interno

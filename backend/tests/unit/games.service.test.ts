@@ -30,6 +30,7 @@ import {
 } from "../../src/modules/games/games.repository.js"
 import {
   getGameById,
+  getSteamGamePreview,
   registerGame,
   removeGame,
   searchGamesInStore,
@@ -250,6 +251,46 @@ describe("Games Service", () => {
 
       await expect(removeGame(sampleGameDetails.id)).resolves.toBeUndefined()
       expect(deleteGameById).toHaveBeenCalledWith(sampleGameDetails.id)
+    })
+  })
+
+  describe("getSteamGamePreview", () => {
+    it("should reject non-numeric Steam AppIDs with 400 AppError", async () => {
+      await expect(getSteamGamePreview("abc")).rejects.toEqual({
+        message: "Invalid Steam AppID",
+        statusCode: 400,
+        isOperational: true,
+      })
+    })
+
+    it("should throw 404 AppError when game is not found on Steam", async () => {
+      vi.mocked(getSteamGameDetails).mockResolvedValue(null)
+
+      await expect(getSteamGamePreview("999999")).rejects.toEqual({
+        message: "Game not found on Steam",
+        statusCode: 404,
+        isOperational: true,
+      })
+    })
+
+    it("should return Steam game details without persisting to database", async () => {
+      const steamGame = {
+        externalId: "1245620",
+        title: "ELDEN RING",
+        imageUrl: "https://cdn.example.com/elden.jpg",
+        storeUrl: "https://store.steampowered.com/app/1245620",
+        currency: "BRL",
+        initialPrice: 229.9,
+        finalPrice: 160.93,
+        discountPercent: 30,
+        isFree: false,
+      }
+      vi.mocked(getSteamGameDetails).mockResolvedValue(steamGame)
+
+      const result = await getSteamGamePreview(" 1245620 ")
+
+      expect(result).toEqual(steamGame)
+      expect(createGameWithInitialPrice).not.toHaveBeenCalled()
     })
   })
 })

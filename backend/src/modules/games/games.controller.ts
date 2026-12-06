@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express"
 import {
   getGameById,
+  getSteamGamePreview,
   listRegisteredGames,
   registerGame,
   removeGame,
@@ -113,6 +114,25 @@ export async function deleteGame(
     await removeGame(gameId)
 
     return res.status(204).send()
+  } catch (error) {
+    next(error)
+  }
+}
+
+// Pré-visualiza detalhes de um jogo na Steam sem cadastrar no banco
+export async function previewSteamGame(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const appId = typeof req.params.appId === "string" ? req.params.appId : ""
+    const game = await getSteamGamePreview(appId)
+
+    return res.status(200).json({
+      status: "ok",
+      data: game,
+    })
   } catch (error) {
     next(error)
   }

@@ -4,13 +4,15 @@ import {
   deleteGame,
   getGame,
   listGames,
+  previewSteamGame,
   searchGames,
 } from "./games.controller.js"
 
 export const gamesRouter = Router()
 
-// ATENÇÃO À ORDEM: rotas fixas (/search) DEVEM vir antes de rotas dinâmicas (/:id)
+// ATENÇÃO À ORDEM: rotas fixas (/search, /steam/:appId) DEVEM vir antes de rotas dinâmicas (/:id)
 gamesRouter.get("/search", searchGames)
+gamesRouter.get("/steam/:appId", previewSteamGame)
 gamesRouter.get("/", listGames)
 gamesRouter.post("/", createGame)
 gamesRouter.get("/:id", getGame)
