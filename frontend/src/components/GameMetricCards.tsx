@@ -16,6 +16,12 @@ export function GameMetricCards({ currentPrice, stats }: GameMetricCardsProps) {
       ? "GRATIS"
       : formatCurrency(currentPrice.finalPrice, currency)
 
+  const formattedOriginal = !currentPrice
+    ? "--"
+    : currentPrice.initialPrice === 0
+      ? "GRATIS"
+      : formatCurrency(currentPrice.initialPrice, currency)
+
   const formattedLowest =
     stats.lowestPrice === null
       ? "--"
@@ -37,6 +43,11 @@ export function GameMetricCards({ currentPrice, stats }: GameMetricCardsProps) {
 
   return (
     <section className="metrics-grid" aria-label="Indicadores de preço">
+      <div className="metric-box">
+        <div className="metric-box__head">PRECO ORIGINAL</div>
+        <div className="metric-box__value">{formattedOriginal}</div>
+      </div>
+
       <div className="metric-box">
         <div className="metric-box__head">PRECO ATUAL</div>
         <div className="metric-box__value">{formattedCurrent}</div>
