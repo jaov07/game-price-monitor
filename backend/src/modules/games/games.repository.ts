@@ -337,3 +337,7 @@ export async function deleteGameById(gameId: string): Promise<boolean> {
 
   return (rowCount ?? 0) > 0
 }
+
+
+//adicionando comentário para testar o github flow
+//não vou vazar nada do dotenv
