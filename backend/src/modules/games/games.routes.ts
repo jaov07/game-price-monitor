@@ -1,4 +1,5 @@
 import { Router } from "express"
+import { requireAuth } from "../auth/auth.middleware.js"
 import {
   createGame,
   deleteGame,
@@ -16,4 +17,4 @@ gamesRouter.get("/steam/:appId", previewSteamGame)
 gamesRouter.get("/", listGames)
 gamesRouter.post("/", createGame)
 gamesRouter.get("/:id", getGame)
-gamesRouter.delete("/:id", deleteGame)
+gamesRouter.delete("/:id", requireAuth, deleteGame)
