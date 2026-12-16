@@ -1,5 +1,6 @@
 import { createAppError } from "../../shared/errors/app-error.js"
 import type {
+    DiscordDMChannel,
     DiscordOAuthToken,
     DiscordOAuthTokenResponse,
     DiscordRawUser,
@@ -9,6 +10,7 @@ import type {
 const DISCORD_TOKEN_URL = "https://discord.com/api/oauth2/token"
 const DISCORD_USER_URL = "https://discord.com/api/users/@me"
 const DISCORD_CDN_URL = "https://cdn.discordapp.com/avatars"
+const DISCORD_API_BASE_URL = "https://discord.com/api/v10"
 
 // Lê a configuração OAuth apenas quando usada, para não quebrar db:* nem testes sem essas variáveis
 function getOAuthConfig() {
@@ -64,6 +66,69 @@ export async function exchangeDiscordCode(
             accessToken: data.access_token,
             refreshToken: data.refresh_token ?? null,
             expiresIn: data.expires_in,
+        }
+    } catch (error) {
+        if (error instanceof Error && error.name === "TimeoutError") {
+            throw createAppError("Discord API timed out. Try again later.", 504)
+        }
+        throw error
+    }
+}
+
+// Lê o token do bot apenas quando usado, sem nunca expô-lo em logs/respostas
+function getBotToken(): string {
+    const token = process.env.DISCORD_BOT_TOKEN
+    if (!token) {
+        throw createAppError("Discord bot token is not configured", 500)
+    }
+    return token
+}
+
+async function discordBotRequest(url: string, body: unknown): Promise<Response> {
+    return fetch(url, {
+        method: "POST",
+        headers: {
+            Authorization: `Bot ${getBotToken()}`,
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(5000),
+    })
+}
+
+// Abre a DM com o usuário (se já existir, o Discord reaproveita o canal) e envia a mensagem
+export async function sendDiscordDirectMessage(
+    discordUserId: string,
+    content: string,
+): Promise<void> {
+    try {
+        const channelResponse = await discordBotRequest(
+            `${DISCORD_API_BASE_URL}/users/@me/channels`,
+            { recipient_id: discordUserId },
+        )
+
+        if (!channelResponse.ok) {
+            throw createAppError(
+                `Discord DM channel failed with status ${channelResponse.status}`,
+                502,
+            )
+        }
+
+        const channel = (await channelResponse.json()) as DiscordDMChannel
+        if (!channel.id) {
+            throw createAppError("Discord DM channel response is invalid", 502)
+        }
+
+        const messageResponse = await discordBotRequest(
+            `${DISCORD_API_BASE_URL}/channels/${encodeURIComponent(channel.id)}/messages`,
+            { content },
+        )
+
+        if (!messageResponse.ok) {
+            throw createAppError(
+                `Discord DM message failed with status ${messageResponse.status}`,
+                502,
+            )
         }
     } catch (error) {
         if (error instanceof Error && error.name === "TimeoutError") {

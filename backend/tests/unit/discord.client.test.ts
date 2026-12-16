@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
     exchangeDiscordCode,
     getDiscordUser,
+    sendDiscordDirectMessage,
 } from "../../src/integrations/discord/discord.client.js"
 
 describe("Discord Client", () => {
@@ -12,6 +13,7 @@ describe("Discord Client", () => {
         vi.clearAllMocks()
         vi.stubEnv("DISCORD_CLIENT_ID", "client-id")
         vi.stubEnv("DISCORD_CLIENT_SECRET", "client-secret")
+        vi.stubEnv("DISCORD_BOT_TOKEN", "bot-token")
         vi.stubEnv(
             "DISCORD_REDIRECT_URI",
             "http://localhost:5000/api/auth/discord/callback",
@@ -124,5 +126,66 @@ describe("Discord Client", () => {
             isOperational: true,
         })
         expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it("should open a DM channel and send the message with the bot token", async () => {
+        fetchMock
+            .mockResolvedValueOnce({
+                ok: true,
+                status: 200,
+                json: async () => ({ id: "dm-channel-123" }),
+            })
+            .mockResolvedValueOnce({ ok: true, status: 200 })
+
+        await sendDiscordDirectMessage("123456789", "Preço baixou!")
+
+        expect(fetchMock).toHaveBeenCalledTimes(2)
+        expect(fetchMock).toHaveBeenNthCalledWith(
+            1,
+            "https://discord.com/api/v10/users/@me/channels",
+            expect.objectContaining({
+                method: "POST",
+                headers: {
+                    Authorization: "Bot bot-token",
+                    "Content-Type": "application/json",
+                },
+            }),
+        )
+        expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual({
+            recipient_id: "123456789",
+        })
+        expect(fetchMock).toHaveBeenNthCalledWith(
+            2,
+            "https://discord.com/api/v10/channels/dm-channel-123/messages",
+            expect.objectContaining({ method: "POST" }),
+        )
+        expect(JSON.parse(fetchMock.mock.calls[1][1].body as string)).toEqual({
+            content: "Preço baixou!",
+        })
+    })
+
+    it("should reject when the bot token is missing", async () => {
+        vi.stubEnv("DISCORD_BOT_TOKEN", "")
+
+        await expect(
+            sendDiscordDirectMessage("123456789", "Oi"),
+        ).rejects.toEqual({
+            message: "Discord bot token is not configured",
+            statusCode: 500,
+            isOperational: true,
+        })
+        expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it("should reject when Discord refuses the DM channel", async () => {
+        fetchMock.mockResolvedValue({ ok: false, status: 403 })
+
+        await expect(
+            sendDiscordDirectMessage("123456789", "Oi"),
+        ).rejects.toEqual({
+            message: "Discord DM channel failed with status 403",
+            statusCode: 502,
+            isOperational: true,
+        })
     })
 })

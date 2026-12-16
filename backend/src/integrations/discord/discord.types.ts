@@ -25,3 +25,7 @@ export interface DiscordUser {
     username: string
     avatarUrl: string | null
 }
+
+export interface DiscordDMChannel {
+    id: string
+}
