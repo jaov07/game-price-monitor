@@ -61,13 +61,16 @@ Public:
 
 Require a session:
 
+- `POST /api/games`
+- `DELETE /api/games/:id`
+- `POST /api/prices/:gameId/refresh`
 - `POST /api/alerts`
 - `GET /api/alerts/game/:gameId`
 - `DELETE /api/alerts/:id`
 - `GET /api/auth/me`
 - `POST /api/auth/logout`
 
-Still open, and worth knowing about: `POST /api/games`, `DELETE /api/games/:id`, and `POST /api/prices/:gameId/refresh`. The first two change the shared catalog and the third calls Steam directly.
+Anything that writes to the catalog, forces a Steam request, or touches your alerts needs a session. Browsing games and price history stays public.
 
 ## Tests
 
