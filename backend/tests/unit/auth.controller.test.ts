@@ -175,7 +175,8 @@ describe("Auth Controller", () => {
         getCurrentUser(makeRequest({ user: localUser }), res)
 
         expect(res.status).toHaveBeenCalledWith(200)
-        expect(res.json.mock.calls[0][0].data.user.id).toBe(localUser.id)
+        expect(res.json.mock.calls[0][0].data.id).toBe(localUser.id)
+        expect(res.json.mock.calls[0][0].data.username).toBe(localUser.username)
     })
 
     it("should clear the access cookie on logout", () => {

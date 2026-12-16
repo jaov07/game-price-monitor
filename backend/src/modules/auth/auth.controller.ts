@@ -117,7 +117,7 @@ export function getCurrentUser(req: Request, res: Response) {
 
     return res.status(200).json({
         status: "ok",
-        data: { user: toPublicUser(req.user) },
+        data: toPublicUser(req.user),
     })
 }
 

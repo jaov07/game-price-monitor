@@ -11,7 +11,7 @@ export function AuthStatus() {
   if (user) {
     return (
       <>
-        <span>CONECTADO: {user.username.toUpperCase()}</span>
+        <span>CONECTADO: {String(user.username ?? "").toUpperCase()}</span>
         <button
           type="button"
           className="btn"

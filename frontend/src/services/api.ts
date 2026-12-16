@@ -171,7 +171,18 @@ export async function getCurrentUser(
   }
 
   const payload = (await response.json()) as ApiSuccessResponse<AuthUser>
-  return payload.data
+  const user = payload.data
+
+  // Resposta inesperada não deve quebrar a tela: trata como visitante
+  if (
+    !user ||
+    typeof user.id !== "string" ||
+    typeof user.username !== "string"
+  ) {
+    throw new Error("Resposta de sessão inválida")
+  }
+
+  return user
 }
 
 export async function logoutUser(): Promise<void> {
