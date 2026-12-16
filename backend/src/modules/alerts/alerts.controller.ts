@@ -1,9 +1,18 @@
 import type { NextFunction, Request, Response } from "express"
+import { createAppError } from "../../shared/errors/app-error.js"
 import {
   createPriceAlert,
   listGameAlerts,
   removeAlert,
 } from "./alerts.service.js"
+
+// O dono do alerta vem da sessão verificada pelo middleware requireAuth
+function getSessionUserId(req: Request): string {
+  if (!req.user) {
+    throw createAppError("Authentication required", 401)
+  }
+  return req.user.id
+}
 
 // POST /api/alerts
 export async function createAlert(
@@ -21,7 +30,11 @@ export async function createAlert(
           ? Number(body.targetPrice)
           : NaN
 
-    const alert = await createPriceAlert({ gameId, targetPrice })
+    const alert = await createPriceAlert({
+      gameId,
+      targetPrice,
+      userId: getSessionUserId(req),
+    })
 
     return res.status(201).json({
       status: "ok",
@@ -40,7 +53,7 @@ export async function getAlertsByGame(
 ) {
   try {
     const gameId = typeof req.params.gameId === "string" ? req.params.gameId : ""
-    const alerts = await listGameAlerts(gameId)
+    const alerts = await listGameAlerts(gameId, getSessionUserId(req))
 
     return res.status(200).json({
       status: "ok",
@@ -59,7 +72,7 @@ export async function deleteAlert(
 ) {
   try {
     const alertId = typeof req.params.id === "string" ? req.params.id : ""
-    await removeAlert(alertId)
+    await removeAlert(alertId, getSessionUserId(req))
 
     return res.status(204).send()
   } catch (error) {

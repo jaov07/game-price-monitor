@@ -1,4 +1,5 @@
 import { Router } from "express"
+import { requireAuth } from "../auth/auth.middleware.js"
 import {
   createAlert,
   deleteAlert,
@@ -7,6 +8,6 @@ import {
 
 export const alertsRouter = Router()
 
-alertsRouter.post("/", createAlert)
-alertsRouter.get("/game/:gameId", getAlertsByGame)
-alertsRouter.delete("/:id", deleteAlert)
+alertsRouter.post("/", requireAuth, createAlert)
+alertsRouter.get("/game/:gameId", requireAuth, getAlertsByGame)
+alertsRouter.delete("/:id", requireAuth, deleteAlert)

@@ -27,10 +27,11 @@ function mapAlertRow(row: AlertDbRow): PriceAlert {
 export async function createAlertRecord(
   gameId: string,
   targetPrice: number,
+  userId: string,
 ): Promise<PriceAlert> {
   const { rows } = await pool.query<AlertDbRow>(
-    `INSERT INTO alerts (game_id, target_price)
-     VALUES ($1, $2)
+    `INSERT INTO alerts (game_id, target_price, user_id)
+     VALUES ($1, $2, $3)
      RETURNING
        id,
        user_id AS "userId",
@@ -39,7 +40,7 @@ export async function createAlertRecord(
        status,
        triggered_at AS "triggeredAt",
        created_at AS "createdAt"`,
-    [gameId, targetPrice],
+    [gameId, targetPrice, userId],
   )
 
   return mapAlertRow(rows[0])
@@ -48,6 +49,7 @@ export async function createAlertRecord(
 // Lista os alertas de um jogo ordenados do mais recente para o mais antigo
 export async function findAlertsByGameId(
   gameId: string,
+  userId: string,
 ): Promise<PriceAlert[]> {
   const { rows } = await pool.query<AlertDbRow>(
     `SELECT
@@ -60,18 +62,22 @@ export async function findAlertsByGameId(
        created_at AS "createdAt"
      FROM alerts
      WHERE game_id = $1
+       AND user_id = $2
      ORDER BY created_at DESC`,
-    [gameId],
+    [gameId, userId],
   )
 
   return rows.map(mapAlertRow)
 }
 
 // Remove um alerta pelo UUID
-export async function deleteAlertById(alertId: string): Promise<boolean> {
+export async function deleteAlertById(
+  alertId: string,
+  userId: string,
+): Promise<boolean> {
   const { rowCount } = await pool.query(
-    "DELETE FROM alerts WHERE id = $1",
-    [alertId],
+    "DELETE FROM alerts WHERE id = $1 AND user_id = $2",
+    [alertId, userId],
   )
 
   return (rowCount ?? 0) > 0

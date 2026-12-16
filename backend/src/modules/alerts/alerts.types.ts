@@ -15,4 +15,6 @@ export interface PriceAlert {
 export interface CreateAlertInput {
   gameId: string
   targetPrice: number
+  // Vem sempre da sessão (req.user.id), nunca do corpo da requisição
+  userId: string
 }

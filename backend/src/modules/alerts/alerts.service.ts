@@ -34,11 +34,14 @@ export async function createPriceAlert(
   }
 
   const normalizedPrice = Number(input.targetPrice.toFixed(2))
-  return createAlertRecord(gameId, normalizedPrice)
+  return createAlertRecord(gameId, normalizedPrice, input.userId)
 }
 
-// Lista os alertas cadastrados para um jogo
-export async function listGameAlerts(rawGameId: string): Promise<PriceAlert[]> {
+// Lista os alertas do usuário cadastrados para um jogo
+export async function listGameAlerts(
+  rawGameId: string,
+  userId: string,
+): Promise<PriceAlert[]> {
   const gameId = assertValidUuid(rawGameId, "Invalid game ID format")
 
   const exists = await gameExistsById(gameId)
@@ -46,14 +49,17 @@ export async function listGameAlerts(rawGameId: string): Promise<PriceAlert[]> {
     throw createAppError("Game not found", 404)
   }
 
-  return findAlertsByGameId(gameId)
+  return findAlertsByGameId(gameId, userId)
 }
 
-// Remove um alerta pelo UUID
-export async function removeAlert(rawAlertId: string): Promise<void> {
+// Remove um alerta do usuário pelo UUID
+export async function removeAlert(
+  rawAlertId: string,
+  userId: string,
+): Promise<void> {
   const alertId = assertValidUuid(rawAlertId, "Invalid alert ID format")
 
-  const deleted = await deleteAlertById(alertId)
+  const deleted = await deleteAlertById(alertId, userId)
   if (!deleted) {
     throw createAppError("Alert not found", 404)
   }
