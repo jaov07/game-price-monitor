@@ -99,7 +99,7 @@ describe("Auth Controller", () => {
         )
     })
 
-    it("should accept a valid state, set the JWT cookie and hide the token", async () => {
+    it("should accept a valid state, set the JWT cookie and redirect to the frontend", async () => {
         const state = "a".repeat(64)
         const res = makeResponse()
         const next = vi.fn()
@@ -136,15 +136,13 @@ describe("Auth Controller", () => {
             secure: false,
             path: "/api/auth",
         })
-        expect(res.status).toHaveBeenCalledWith(200)
-        const body = res.json.mock.calls[0][0]
-        expect(body.data.user).toEqual({
-            id: localUser.id,
-            discordId: localUser.discordId,
-            username: localUser.username,
-            avatarUrl: localUser.avatarUrl,
-        })
-        expect(JSON.stringify(body)).not.toContain("jwt-token")
+        expect(res.status).not.toHaveBeenCalled()
+        expect(res.redirect).toHaveBeenCalledWith(
+            302,
+            expect.stringMatching(/[?&]auth=success/),
+        )
+        expect(res.json).not.toHaveBeenCalled()
+        expect(res.redirect.mock.calls[0][1]).not.toContain("jwt-token")
     })
 
     it("should reject a mismatched state and never exchange the code", async () => {

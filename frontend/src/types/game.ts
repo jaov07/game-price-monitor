@@ -1,5 +1,12 @@
 // Contratos TypeScript espelhando as respostas JSON da API do backend
 
+export interface AuthUser {
+  id: string
+  discordId: string
+  username: string
+  avatarUrl: string | null
+}
+
 export interface SteamSearchGame {
   externalId: string
   title: string

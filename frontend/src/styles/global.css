@@ -75,6 +75,19 @@ button {
   padding: 32px 20px;
 }
 
+.auth-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-divider);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--text-secondary);
+}
+
 .pixel-title {
   font-family: var(--font-pixel);
   font-size: 12px;

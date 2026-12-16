@@ -1,4 +1,5 @@
 import type {
+  AuthUser,
   GamePricesData,
   MonitoredGame,
   PriceAlert,
@@ -19,6 +20,8 @@ interface ApiErrorResponse {
 // Helper centralizado de fetch que extrai `data` ou lança o erro padronizado do backend
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
+    // Envia o cookie HttpOnly da sessão em requisições cross-origin via proxy
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       ...init?.headers,
@@ -149,4 +152,28 @@ export async function deleteAlert(alertId: string): Promise<void> {
   return request<void>(`/api/alerts/${encodeURIComponent(alertId)}`, {
     method: "DELETE",
   })
+}
+
+// 401 é o estado normal de quem ainda não entrou: devolve null sem lançar erro
+export async function getCurrentUser(
+  signal?: AbortSignal,
+): Promise<AuthUser | null> {
+  const response = await fetch("/api/auth/me", {
+    credentials: "include",
+    signal,
+  })
+
+  if (response.status === 401) {
+    return null
+  }
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`)
+  }
+
+  const payload = (await response.json()) as ApiSuccessResponse<AuthUser>
+  return payload.data
+}
+
+export async function logoutUser(): Promise<void> {
+  return request<void>("/api/auth/logout", { method: "POST" })
 }

@@ -1,5 +1,6 @@
 import { randomBytes, timingSafeEqual } from "node:crypto"
 import type { NextFunction, Request, Response } from "express"
+import { env } from "../../config/env.js"
 import { createAppError } from "../../shared/errors/app-error.js"
 import {
     ACCESS_TOKEN_COOKIE,
@@ -98,10 +99,11 @@ export async function finishDiscordLogin(
             buildCookieOptions(ACCESS_TOKEN_MAX_AGE_MS, "/"),
         )
 
-        return res.status(200).json({
-            status: "ok",
-            data: { user: toPublicUser(user) },
-        })
+        // O navegador volta para o frontend; o JWT já está no cookie HttpOnly
+        const redirectUrl = new URL(env.frontendUrl)
+        redirectUrl.searchParams.set("auth", "success")
+
+        return res.redirect(302, redirectUrl.toString())
     } catch (error) {
         return next(error)
     }
