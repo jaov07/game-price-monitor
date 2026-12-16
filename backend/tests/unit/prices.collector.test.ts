@@ -12,9 +12,14 @@ vi.mock("../../src/modules/prices/prices.repository.js", () => ({
   findAllStoresForCollection: vi.fn(),
 }))
 
+vi.mock("../../src/modules/alerts/alerts.repository.js", () => ({
+  triggerMatchingAlerts: vi.fn().mockResolvedValue([]),
+}))
+
 import { getSteamGameDetails } from "../../src/integrations/steam/steam.client.js"
 import { insertPriceHistory } from "../../src/modules/games/games.repository.js"
 import { findAllStoresForCollection } from "../../src/modules/prices/prices.repository.js"
+import { triggerMatchingAlerts } from "../../src/modules/alerts/alerts.repository.js"
 import { collectSteamPrices } from "../../src/modules/prices/prices.collector.js"
 
 describe("Prices Collector", () => {
@@ -26,6 +31,7 @@ describe("Prices Collector", () => {
     vi.mocked(findAllStoresForCollection).mockResolvedValue([
       {
         id: "gs-1",
+        gameId: "game-1",
         storeId: "steam",
         storeName: "Steam",
         externalId: "1245620",
@@ -33,6 +39,7 @@ describe("Prices Collector", () => {
       },
       {
         id: "gs-2",
+        gameId: "game-2",
         storeId: "steam",
         storeName: "Steam",
         externalId: "367520",
@@ -82,6 +89,8 @@ describe("Prices Collector", () => {
       finalPrice: 23.49,
       discountPercent: 50,
     })
+    expect(triggerMatchingAlerts).toHaveBeenCalledWith("game-1", 229.9)
+    expect(triggerMatchingAlerts).toHaveBeenCalledWith("game-2", 23.49)
   })
 
   it("should isolate individual errors and continue updating remaining games", async () => {
@@ -90,6 +99,7 @@ describe("Prices Collector", () => {
     vi.mocked(findAllStoresForCollection).mockResolvedValue([
       {
         id: "gs-1",
+        gameId: "game-1",
         storeId: "steam",
         storeName: "Steam",
         externalId: "1245620",
@@ -97,6 +107,7 @@ describe("Prices Collector", () => {
       },
       {
         id: "gs-2",
+        gameId: "game-2",
         storeId: "steam",
         storeName: "Steam",
         externalId: "367520",
@@ -131,6 +142,7 @@ describe("Prices Collector", () => {
     vi.mocked(findAllStoresForCollection).mockResolvedValue([
       {
         id: "gs-1",
+        gameId: "game-1",
         storeId: "steam",
         storeName: "Steam",
         externalId: "999999",

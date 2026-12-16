@@ -1,6 +1,7 @@
 import { createAppError } from "../../shared/errors/app-error.js"
 import { getSteamGameDetails } from "../../integrations/steam/steam.client.js"
 import { insertPriceHistory } from "../games/games.repository.js"
+import { triggerMatchingAlerts } from "../alerts/alerts.repository.js"
 import {
   findGameStoresByGameId,
   findPriceHistoryByGameStoreId,
@@ -85,6 +86,7 @@ export async function refreshGamePrices(
           finalPrice: steamDetails.finalPrice,
           discountPercent: steamDetails.discountPercent,
         })
+        await triggerMatchingAlerts(gameId, steamDetails.finalPrice)
       }
     }
   }

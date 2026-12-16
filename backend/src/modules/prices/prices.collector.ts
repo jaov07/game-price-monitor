@@ -1,6 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises"
 import { getSteamGameDetails } from "../../integrations/steam/steam.client.js"
 import { insertPriceHistory } from "../games/games.repository.js"
+import { triggerMatchingAlerts } from "../alerts/alerts.repository.js"
 import { findAllStoresForCollection } from "./prices.repository.js"
 
 export interface PriceCollectionSummary {
@@ -34,6 +35,17 @@ export async function collectSteamPrices(
           finalPrice: details.finalPrice,
           discountPercent: details.discountPercent,
         })
+
+        const triggeredAlerts = await triggerMatchingAlerts(
+          target.gameId,
+          details.finalPrice,
+        )
+        if (triggeredAlerts.length > 0) {
+          console.log(
+            `Triggered ${triggeredAlerts.length} alert(s) for game ${target.gameId}`,
+          )
+        }
+
         updated++
       }
     } catch (error) {

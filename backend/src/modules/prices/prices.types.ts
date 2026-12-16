@@ -1,5 +1,6 @@
 export interface GameStoreTarget {
     id: string
+    gameId: string
     storeId: string
     storeName: string
     externalId: string
