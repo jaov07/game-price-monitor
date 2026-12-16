@@ -2,6 +2,7 @@ import { createAppError } from "../../shared/errors/app-error.js"
 import { getSteamGameDetails } from "../../integrations/steam/steam.client.js"
 import { insertPriceHistory } from "../games/games.repository.js"
 import { triggerMatchingAlerts } from "../alerts/alerts.repository.js"
+import { notifyTriggeredAlerts } from "../alerts/alerts.notifier.js"
 import {
   findGameStoresByGameId,
   findPriceHistoryByGameStoreId,
@@ -86,7 +87,23 @@ export async function refreshGamePrices(
           finalPrice: steamDetails.finalPrice,
           discountPercent: steamDetails.discountPercent,
         })
-        await triggerMatchingAlerts(gameId, steamDetails.finalPrice)
+        const triggeredAlerts = await triggerMatchingAlerts(
+          gameId,
+          steamDetails.finalPrice,
+        )
+        try {
+          await notifyTriggeredAlerts(triggeredAlerts, {
+            title: steamDetails.title,
+            currency: steamDetails.currency,
+            currentPrice: steamDetails.finalPrice,
+            storeUrl: steamDetails.storeUrl,
+          })
+        } catch (error) {
+          console.error(
+            "Failed to notify triggered alerts:",
+            error instanceof Error ? error.message : error,
+          )
+        }
       }
     }
   }

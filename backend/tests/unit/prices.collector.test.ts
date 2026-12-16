@@ -16,10 +16,15 @@ vi.mock("../../src/modules/alerts/alerts.repository.js", () => ({
   triggerMatchingAlerts: vi.fn().mockResolvedValue([]),
 }))
 
+vi.mock("../../src/modules/alerts/alerts.notifier.js", () => ({
+  notifyTriggeredAlerts: vi.fn().mockResolvedValue(undefined),
+}))
+
 import { getSteamGameDetails } from "../../src/integrations/steam/steam.client.js"
 import { insertPriceHistory } from "../../src/modules/games/games.repository.js"
 import { findAllStoresForCollection } from "../../src/modules/prices/prices.repository.js"
 import { triggerMatchingAlerts } from "../../src/modules/alerts/alerts.repository.js"
+import { notifyTriggeredAlerts } from "../../src/modules/alerts/alerts.notifier.js"
 import { collectSteamPrices } from "../../src/modules/prices/prices.collector.js"
 
 describe("Prices Collector", () => {
@@ -71,6 +76,18 @@ describe("Prices Collector", () => {
         isFree: false,
       })
 
+    vi.mocked(triggerMatchingAlerts).mockResolvedValueOnce([
+      {
+        id: "alert-1",
+        userId: "user-1",
+        gameId: "game-2",
+        targetPrice: 25,
+        status: "triggered",
+        triggeredAt: new Date("2026-12-16T00:00:00Z"),
+        createdAt: new Date("2026-12-16T00:00:00Z"),
+      },
+    ])
+
     const summary = await collectSteamPrices(0)
 
     expect(summary).toEqual({ total: 2, updated: 2, failed: 0 })
@@ -91,6 +108,62 @@ describe("Prices Collector", () => {
     })
     expect(triggerMatchingAlerts).toHaveBeenCalledWith("game-1", 229.9)
     expect(triggerMatchingAlerts).toHaveBeenCalledWith("game-2", 23.49)
+    expect(notifyTriggeredAlerts).toHaveBeenCalledTimes(1)
+    expect(notifyTriggeredAlerts).toHaveBeenCalledWith(
+      expect.arrayContaining([expect.objectContaining({ id: "alert-1" })]),
+      {
+        title: "ELDEN RING",
+        currency: "BRL",
+        currentPrice: 229.9,
+        storeUrl: "https://store.steampowered.com/app/1245620",
+      },
+    )
+  })
+
+  it("should keep collecting when alert notification fails", async () => {
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.mocked(findAllStoresForCollection).mockResolvedValue([
+      {
+        id: "gs-1",
+        gameId: "game-1",
+        storeId: "steam",
+        storeName: "Steam",
+        externalId: "1245620",
+        storeUrl: "https://store.steampowered.com/app/1245620",
+      },
+    ])
+    vi.mocked(getSteamGameDetails).mockResolvedValue({
+      externalId: "1245620",
+      title: "ELDEN RING",
+      imageUrl: "https://cdn.example.com/elden.jpg",
+      storeUrl: "https://store.steampowered.com/app/1245620",
+      currency: "BRL",
+      initialPrice: 229.9,
+      finalPrice: 229.9,
+      discountPercent: 0,
+      isFree: false,
+    })
+    vi.mocked(triggerMatchingAlerts).mockResolvedValueOnce([
+      {
+        id: "alert-2",
+        userId: "user-1",
+        gameId: "game-1",
+        targetPrice: 250,
+        status: "triggered",
+        triggeredAt: new Date("2026-12-16T00:00:00Z"),
+        createdAt: new Date("2026-12-16T00:00:00Z"),
+      },
+    ])
+    vi.mocked(notifyTriggeredAlerts).mockRejectedValueOnce(new Error("Discord down"))
+
+    const summary = await collectSteamPrices(0)
+
+    expect(summary).toEqual({ total: 1, updated: 1, failed: 0 })
+    expect(consoleSpy).toHaveBeenCalledWith(
+      "Failed to notify triggered alerts:",
+      "Discord down",
+    )
+    consoleSpy.mockRestore()
   })
 
   it("should isolate individual errors and continue updating remaining games", async () => {

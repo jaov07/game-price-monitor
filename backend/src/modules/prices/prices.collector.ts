@@ -2,6 +2,7 @@ import { setTimeout as delay } from "node:timers/promises"
 import { getSteamGameDetails } from "../../integrations/steam/steam.client.js"
 import { insertPriceHistory } from "../games/games.repository.js"
 import { triggerMatchingAlerts } from "../alerts/alerts.repository.js"
+import { notifyTriggeredAlerts } from "../alerts/alerts.notifier.js"
 import { findAllStoresForCollection } from "./prices.repository.js"
 
 export interface PriceCollectionSummary {
@@ -44,6 +45,20 @@ export async function collectSteamPrices(
           console.log(
             `Triggered ${triggeredAlerts.length} alert(s) for game ${target.gameId}`,
           )
+
+          try {
+            await notifyTriggeredAlerts(triggeredAlerts, {
+              title: details.title,
+              currency: details.currency,
+              currentPrice: details.finalPrice,
+              storeUrl: details.storeUrl,
+            })
+          } catch (error) {
+            console.error(
+              "Failed to notify triggered alerts:",
+              error instanceof Error ? error.message : error,
+            )
+          }
         }
 
         updated++
