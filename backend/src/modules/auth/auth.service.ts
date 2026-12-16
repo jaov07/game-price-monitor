@@ -32,7 +32,7 @@ function getOAuthConfig() {
 }
 
 // URL que inicia o login com Discord (escopo mínimo: identify)
-export function getDiscordAuthorizationUrl(): string {
+export function getDiscordAuthorizationUrl(state?: string): string {
     const { clientId, redirectUri } = getOAuthConfig()
 
     const params = new URLSearchParams({
@@ -41,6 +41,10 @@ export function getDiscordAuthorizationUrl(): string {
         response_type: "code",
         scope: "identify",
     })
+
+    if (state) {
+        params.set("state", state)
+    }
 
     return `https://discord.com/oauth2/authorize?${params.toString()}`
 }

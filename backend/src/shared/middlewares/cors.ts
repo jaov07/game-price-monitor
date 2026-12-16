@@ -10,6 +10,8 @@ export function corsMiddleware(
   res.setHeader("Access-Control-Allow-Origin", env.corsOrigin)
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization")
+  // Necessário para o navegador enviar/receber o cookie de sessão
+  res.setHeader("Access-Control-Allow-Credentials", "true")
 
   // Requisições preflight (OPTIONS) respondem direto sem passar pelas rotas
   if (req.method === "OPTIONS") {

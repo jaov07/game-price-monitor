@@ -63,6 +63,12 @@ describe("Auth Service", () => {
         expect(params.get("scope")).toBe("identify")
     })
 
+    it("should include the OAuth state in the authorization URL when provided", () => {
+        const url = getDiscordAuthorizationUrl("state-123")
+
+        expect(new URL(url).searchParams.get("state")).toBe("state-123")
+    })
+
     it("should reject a blank authorization code before calling Discord", async () => {
         await expect(authenticateWithDiscord("   ")).rejects.toEqual({
             message: "Authorization code is required",
