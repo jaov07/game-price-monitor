@@ -1,6 +1,7 @@
 import type {
   GamePricesData,
   MonitoredGame,
+  PriceAlert,
   SteamGamePreview,
   SteamSearchGame,
 } from "../types/game.ts"
@@ -122,4 +123,30 @@ export async function getSteamGamePreview(
     `/api/games/steam/${encodeURIComponent(appId)}`,
     { signal },
   )
+}
+
+export async function listGameAlerts(
+  gameId: string,
+  signal?: AbortSignal,
+): Promise<PriceAlert[]> {
+  return request<PriceAlert[]>(
+    `/api/alerts/game/${encodeURIComponent(gameId)}`,
+    { signal },
+  )
+}
+
+export async function createAlert(
+  gameId: string,
+  targetPrice: number,
+): Promise<PriceAlert> {
+  return request<PriceAlert>("/api/alerts", {
+    method: "POST",
+    body: JSON.stringify({ gameId, targetPrice }),
+  })
+}
+
+export async function deleteAlert(alertId: string): Promise<void> {
+  return request<void>(`/api/alerts/${encodeURIComponent(alertId)}`, {
+    method: "DELETE",
+  })
 }

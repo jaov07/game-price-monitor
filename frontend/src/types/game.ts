@@ -71,3 +71,15 @@ export interface SteamGamePreview {
   discountPercent: number
   isFree: boolean
 }
+
+export type AlertStatus = "active" | "triggered"
+
+export interface PriceAlert {
+  id: string
+  userId: string | null
+  gameId: string
+  targetPrice: number
+  status: AlertStatus
+  triggeredAt: string | null
+  createdAt: string
+}

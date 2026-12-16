@@ -6,7 +6,31 @@ interface GameMetricCardsProps {
   stats: PriceStatistics
 }
 
-// Faixa horizontal com os 5 indicadores principais do jogo (estilo reto Sega 90s)
+interface BuyRecommendation {
+  label: string
+  isPositive: boolean
+}
+
+// Regra inicial de recomendação de compra baseada no histórico mínimo de 3 coletas
+function getBuyRecommendation(
+  currentPrice: PriceRecord | null,
+  stats: PriceStatistics,
+): BuyRecommendation {
+  if (!currentPrice || stats.lowestPrice === null || stats.totalRecords < 3) {
+    return { label: "SEM DADOS SUFICIENTES", isPositive: false }
+  }
+
+  if (
+    currentPrice.finalPrice <= stats.lowestPrice ||
+    currentPrice.discountPercent >= 30
+  ) {
+    return { label: "BOM PARA COMPRAR", isPositive: true }
+  }
+
+  return { label: "AGUARDAR", isPositive: false }
+}
+
+// Faixa horizontal com os indicadores principais do jogo e recomendação de compra
 export function GameMetricCards({ currentPrice, stats }: GameMetricCardsProps) {
   const currency = currentPrice?.currency ?? "BRL"
 
@@ -40,6 +64,8 @@ export function GameMetricCards({ currentPrice, stats }: GameMetricCardsProps) {
     currentPrice && currentPrice.discountPercent > 0
       ? `-${currentPrice.discountPercent}%`
       : "0%"
+
+  const recommendation = getBuyRecommendation(currentPrice, stats)
 
   return (
     <section className="metrics-grid" aria-label="Indicadores de preço">
@@ -81,6 +107,19 @@ export function GameMetricCards({ currentPrice, stats }: GameMetricCardsProps) {
       <div className="metric-box">
         <div className="metric-box__head">COLETAS</div>
         <div className="metric-box__value">{stats.totalRecords}</div>
+      </div>
+
+      <div className="metric-box">
+        <div className="metric-box__head">COMPRAR?</div>
+        <div
+          className={
+            recommendation.isPositive
+              ? "metric-box__value metric-box__value--accent metric-box__value--text"
+              : "metric-box__value metric-box__value--text"
+          }
+        >
+          {recommendation.label}
+        </div>
       </div>
     </section>
   )

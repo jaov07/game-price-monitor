@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import {
+  createAlert,
+  deleteAlert,
   getGameById,
   getGamePrices,
+  listGameAlerts,
   refreshGamePrices,
 } from "../services/api.ts"
-import type { GamePricesData, MonitoredGame } from "../types/game.ts"
+import type { GamePricesData, MonitoredGame, PriceAlert } from "../types/game.ts"
 import { formatCurrency, formatDateTime } from "../utils/format.ts"
 import { GameCover } from "../components/GameCover.tsx"
 import { GameMetricCards } from "../components/GameMetricCards.tsx"
+import { PriceAlertsPanel } from "../components/PriceAlertsPanel.tsx"
 import { PriceHistoryChart } from "../components/PriceHistoryChart.tsx"
 
 export function GameDetailsPage() {
@@ -16,8 +20,11 @@ export function GameDetailsPage() {
 
   const [game, setGame] = useState<MonitoredGame | null>(null)
   const [pricesData, setPricesData] = useState<GamePricesData | null>(null)
+  const [alerts, setAlerts] = useState<PriceAlert[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [isCreatingAlert, setIsCreatingAlert] = useState(false)
+  const [deletingAlertId, setDeletingAlertId] = useState<string | null>(null)
   const [refreshMessage, setRefreshMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -29,12 +36,14 @@ export function GameDetailsPage() {
       setErrorMessage(null)
 
       try {
-        const [gameResult, pricesResult] = await Promise.all([
+        const [gameResult, pricesResult, alertsResult] = await Promise.all([
           getGameById(id, controller.signal),
           getGamePrices(id, controller.signal),
+          listGameAlerts(id, controller.signal),
         ])
         setGame(gameResult)
         setPricesData(pricesResult)
+        setAlerts(alertsResult)
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") {
           return
@@ -61,8 +70,10 @@ export function GameDetailsPage() {
     setRefreshMessage(null)
 
     try {
-      const updated = await refreshGamePrices(id)
-      setPricesData(updated)
+      const updatedPrices = await refreshGamePrices(id)
+      const updatedAlerts = await listGameAlerts(id)
+      setPricesData(updatedPrices)
+      setAlerts(updatedAlerts)
       setRefreshMessage("COTACAO ATUALIZADA COM SUCESSO.")
     } catch (error) {
       setErrorMessage(
@@ -70,6 +81,39 @@ export function GameDetailsPage() {
       )
     } finally {
       setIsRefreshing(false)
+    }
+  }
+
+  async function handleCreateAlert(targetPrice: number) {
+    if (!id) return
+    setIsCreatingAlert(true)
+    setErrorMessage(null)
+
+    try {
+      const created = await createAlert(id, targetPrice)
+      setAlerts((prev) => [created, ...prev])
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Erro ao criar alerta",
+      )
+    } finally {
+      setIsCreatingAlert(false)
+    }
+  }
+
+  async function handleDeleteAlert(alertId: string) {
+    setDeletingAlertId(alertId)
+    setErrorMessage(null)
+
+    try {
+      await deleteAlert(alertId)
+      setAlerts((prev) => prev.filter((item) => item.id !== alertId))
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Erro ao remover alerta",
+      )
+    } finally {
+      setDeletingAlertId(null)
     }
   }
 
@@ -98,6 +142,7 @@ export function GameDetailsPage() {
 
   const primaryStore = pricesData.stores[0]
   const history = primaryStore?.history ?? []
+  const currency = primaryStore?.currentPrice?.currency ?? "BRL"
 
   return (
     <main className="container">
@@ -167,6 +212,15 @@ export function GameDetailsPage() {
           />
 
           <PriceHistoryChart gameTitle={game.title} history={history} />
+
+          <PriceAlertsPanel
+            alerts={alerts}
+            currency={currency}
+            isCreating={isCreatingAlert}
+            deletingId={deletingAlertId}
+            onCreate={handleCreateAlert}
+            onDelete={handleDeleteAlert}
+          />
 
           <section className="panel">
             <div className="section-header">
